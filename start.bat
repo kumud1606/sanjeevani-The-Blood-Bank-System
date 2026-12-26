@@ -1,0 +1,3 @@
+@echo off
+echo Starting Sanjeevani Backend...
+npm run start:dev

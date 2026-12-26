@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanjeevani – Blood Bank Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+:root {
+  --cr: #B8121F; --cr-d: #7A0C14; --cr-l: #E01828; --cr-p: #FFF0F1; --cr-g: #FF4455;
+  --gold: #D4A535; --gold-l: #F0D070;
+  --ink: #120508; --ink2: #2E1018; --ink3: #5A2030;
+  --ash: #F6F1F2; --mist: #EDE4E6; --white: #FFFBFC;
+  --green: #167A42; --blue: #144FA0; --orange: #B85800;
+  --bd: rgba(184,18,31,.12);
+  --sh: 0 4px 28px rgba(184,18,31,.08);
+  --sh2: 0 16px 56px rgba(18,5,8,.2);
+  --sw: 272px;
+  --radius: 14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Outfit',sans-serif;background:var(--ash);color:var(--ink);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:rgba(184,18,31,.2);border-radius:3px;}
+
+/* ═══════════ LOGIN ═══════════ */
+.login-root {
+  min-height:100vh; display:flex; position:relative; overflow:hidden;
+  background:#0A0205;
+}
+.login-bg {
+  position:absolute; inset:0; overflow:hidden;
+}
+.login-bg-circle {
+  position:absolute; border-radius:50%;
+  background:radial-gradient(circle, rgba(184,18,31,.35) 0%, transparent 70%);
+  animation:float 8s ease-in-out infinite;
+}
+.login-bg-circle:nth-child(1){width:600px;height:600px;top:-200px;left:-150px;animation-delay:0s;}
+.login-bg-circle:nth-child(2){width:400px;height:400px;bottom:-100px;right:-100px;animation-delay:-3s;}
+.login-bg-circle:nth-child(3){width:250px;height:250px;top:40%;left:45%;animation-delay:-5s;background:radial-gradient(circle,rgba(212,165,53,.2) 0%,transparent 70%);}
+@keyframes float{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-30px) scale(1.05);}}
+
+.login-grid-lines {
+  position:absolute; inset:0;
+  background-image: linear-gradient(rgba(184,18,31,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(184,18,31,.06) 1px, transparent 1px);
+  background-size:50px 50px;
+}
+
+.login-left {
+  flex:1; display:flex; flex-direction:column; justify-content:center;
+  padding:60px 70px; position:relative; z-index:1;
+}
+.login-brand-row{display:flex;align-items:center;gap:16px;margin-bottom:50px;}
+.login-drop{width:54px;height:54px;position:relative;}
+.login-drop svg{width:100%;height:100%;}
+.login-brand-name{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:#fff;letter-spacing:.5px;}
+.login-brand-sub{font-size:11px;color:rgba(255,255,255,.35);letter-spacing:2.5px;text-transform:uppercase;margin-top:2px;}
+.login-headline{font-family:'Playfair Display',serif;font-size:52px;font-weight:700;color:#fff;line-height:1.1;margin-bottom:20px;}
+.login-headline em{color:var(--cr-g);font-style:italic;}
+.login-sub{font-size:15px;color:rgba(255,255,255,.45);line-height:1.7;max-width:380px;margin-bottom:44px;}
+.login-stats{display:flex;gap:32px;}
+.login-stat-val{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:#fff;}
+.login-stat-lbl{font-size:11px;color:rgba(255,255,255,.4);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+.login-stat-bar{width:2px;height:40px;background:rgba(255,255,255,.12);align-self:center;}
+
+.login-right{
+  width:480px; display:flex; align-items:center; justify-content:center;
+  padding:40px; position:relative; z-index:1;
+}
+.login-card{
+  background:rgba(255,251,252,.97); border-radius:24px;
+  padding:44px 40px; width:100%; box-shadow:var(--sh2);
+  border:1px solid rgba(255,255,255,.6);
+  animation:slideUp .4s ease;
+}
+.login-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+.login-title-sub{font-size:13px;color:#999;margin-bottom:30px;}
+
+.login-role-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:26px;}
+.login-role-btn{
+  padding:10px 6px; border-radius:11px; border:2px solid var(--bd);
+  cursor:pointer; text-align:center; transition:all .2s; background:var(--ash);
+  font-family:'Outfit',sans-serif;
+}
+.login-role-btn .role-icon{font-size:20px;margin-bottom:4px;}
+.login-role-btn .role-name{font-size:11px;font-weight:600;color:#888;display:block;}
+.login-role-btn.active{border-color:var(--cr);background:var(--cr-p);}
+.login-role-btn.active .role-name{color:var(--cr);}
+
+.l-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+.l-label{font-size:12px;font-weight:600;color:#777;letter-spacing:.3px;}
+.l-input-wrap{position:relative;}
+.l-input{
+  width:100%;padding:12px 14px 12px 42px;border:1.5px solid var(--bd);border-radius:11px;
+  font-size:13.5px;font-family:'Outfit',sans-serif;color:var(--ink);
+  background:var(--ash);transition:all .2s;outline:none;
+}
+.l-input:focus{border-color:var(--cr);background:var(--white);box-shadow:0 0 0 3px rgba(184,18,31,.07);}
+.l-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px;opacity:.45;pointer-events:none;}
+.l-eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.45;cursor:pointer;background:none;border:none;}
+.l-btn{
+  width:100%;padding:14px;background:var(--cr);color:#fff;border:none;
+  border-radius:11px;font-size:14px;font-family:'Outfit',sans-serif;font-weight:600;
+  cursor:pointer;transition:all .2s;margin-top:6px;letter-spacing:.3px;
+  box-shadow:0 6px 18px rgba(184,18,31,.35);
+}
+.l-btn:hover{background:var(--cr-d);transform:translateY(-1px);box-shadow:0 10px 24px rgba(184,18,31,.4);}
+.l-divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:#ccc;font-size:12px;}
+.l-divider::before,.l-divider::after{content:'';flex:1;height:1px;background:var(--bd);}
+.l-demo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.l-demo-btn{
+  padding:8px 6px; border-radius:9px; border:1.5px dashed var(--bd); background:none;
+  cursor:pointer; font-family:'Outfit',sans-serif; font-size:11px; color:#888;
+  transition:all .15s; text-align:center;
+}
+.l-demo-btn:hover{border-color:var(--cr);color:var(--cr);background:var(--cr-p);}
+.l-demo-btn span{display:block;font-size:9px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px;opacity:.6;}
+.l-demo-note{display:block;font-size:10px;font-weight:500;color:#999;}
+.l-error{background:#FFF0F1;border:1px solid rgba(184,18,31,.25);border-radius:9px;padding:10px 13px;font-size:12.5px;color:var(--cr);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+
+/* ═══════════ SIDEBAR ═══════════ */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:var(--ink);display:flex;flex-direction:column;z-index:100;border-right:1px solid rgba(184,18,31,.2);}
+.sidebar-brand{padding:24px 20px 18px;border-bottom:1px solid rgba(184,18,31,.18);}
+.brand-icon-wrap{width:42px;height:42px;background:linear-gradient(135deg,var(--cr),var(--cr-d));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px;box-shadow:0 0 18px rgba(184,18,31,.5);}
+.brand-name{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--white);}
+.brand-tag{font-size:10px;color:rgba(255,255,255,.3);letter-spacing:2.5px;text-transform:uppercase;margin-top:1px;}
+.user-pill{margin-top:12px;background:rgba(255,255,255,.05);border:1px solid rgba(184,18,31,.15);border-radius:9px;padding:9px 12px;display:flex;align-items:center;gap:9px;}
+.user-pill-avatar{width:28px;height:28px;border-radius:8px;background:var(--cr);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0;}
+.user-pill-name{font-size:12px;color:rgba(255,255,255,.7);font-weight:500;}
+.user-pill-role{font-size:10px;color:rgba(255,255,255,.35);letter-spacing:.5px;text-transform:uppercase;}
+.sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto;}
+.nav-sec{font-size:9.5px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.2);padding:14px 12px 6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:10px;cursor:pointer;transition:all .18s;color:rgba(255,255,255,.48);font-size:13px;font-weight:400;margin-bottom:1px;border:1px solid transparent;}
+.nav-item:hover{background:rgba(184,18,31,.14);color:rgba(255,255,255,.82);}
+.nav-item.active{background:var(--cr);color:#fff;border-color:rgba(255,255,255,.12);box-shadow:0 4px 14px rgba(184,18,31,.45);font-weight:500;}
+.nav-ico{font-size:15px;width:20px;text-align:center;}
+.nav-badge-dot{margin-left:auto;min-width:19px;height:19px;background:var(--gold);color:var(--ink);font-size:10px;font-weight:700;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;}
+.nav-badge-dot.red{background:var(--cr);color:#fff;}
+.sidebar-footer{padding:12px;border-top:1px solid rgba(184,18,31,.18);}
+.live-stock{background:rgba(255,255,255,.04);border:1px solid rgba(184,18,31,.14);border-radius:10px;padding:12px;}
+.ls-label{font-size:9.5px;color:rgba(255,255,255,.3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+.ls-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.ls-chip{display:flex;justify-content:space-between;align-items:center;background:rgba(184,18,31,.17);border-radius:6px;padding:4px 8px;font-size:11px;}
+.ls-chip.crit{background:rgba(184,18,31,.35);}
+.ls-type{color:#FF6677;font-weight:700;}
+.ls-num{color:rgba(255,255,255,.6);}
+.ls-chip.crit .ls-num{color:var(--gold-l);}
+
+/* ═══════════ MAIN ═══════════ */
+.main{margin-left:var(--sw);min-height:100vh;display:flex;flex-direction:column;}
+.topbar{height:62px;background:var(--white);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50;box-shadow:0 1px 6px rgba(184,18,31,.04);}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.page-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;}
+.breadcrumb{font-size:12px;color:#bbb;display:flex;align-items:center;gap:5px;}
+.topbar-right{display:flex;gap:8px;align-items:center;}
+.topbar-btn{padding:7px 14px;border-radius:9px;border:1.5px solid var(--bd);background:none;cursor:pointer;font-size:12px;font-family:'Outfit',sans-serif;color:var(--ink2);transition:all .18s;display:flex;align-items:center;gap:6px;}
+.topbar-btn:hover{background:var(--ash);}
+.topbar-search{position:relative;}
+.topbar-search input{padding:7px 12px 7px 34px;border:1.5px solid var(--bd);border-radius:9px;font-size:12.5px;font-family:'Outfit',sans-serif;background:var(--ash);width:200px;outline:none;transition:all .2s;}
+.topbar-search input:focus{width:260px;border-color:var(--cr);background:var(--white);}
+.topbar-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.4;pointer-events:none;}
+.notif-btn{position:relative;width:36px;height:36px;background:var(--ash);border:1.5px solid var(--bd);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .18s;}
+.notif-btn:hover{background:var(--cr-p);border-color:var(--cr);}
+.notif-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;background:var(--cr);border-radius:50%;border:1.5px solid var(--white);}
+.topbar-avatar{width:36px;height:36px;background:linear-gradient(135deg,var(--cr),var(--cr-d));border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(184,18,31,.3);}
+.content{padding:26px 28px;flex:1;}
+
+/* ═══════════ CARDS ═══════════ */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.scard{background:var(--white);border:1.5px solid var(--bd);border-radius:var(--radius);padding:20px;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden;cursor:default;}
+.scard::after{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;}
+.scard.r::after{background:linear-gradient(90deg,var(--cr),var(--cr-g));}
+.scard.g::after{background:linear-gradient(90deg,var(--green),#1fa854);}
+.scard.b::after{background:linear-gradient(90deg,var(--blue),#1a6fd4);}
+.scard.o::after{background:linear-gradient(90deg,var(--gold),var(--gold-l));}
+.scard:hover{transform:translateY(-3px);box-shadow:var(--sh2);}
+.scard-icon{position:absolute;right:16px;top:16px;font-size:30px;opacity:.08;}
+.scard-lbl{font-size:11px;color:#aaa;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;}
+.scard-val{font-family:'Playfair Display',serif;font-size:38px;font-weight:700;line-height:1;}
+.scard-sub{font-size:11.5px;color:#bbb;margin-top:5px;}
+.scard-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:8px;margin-top:5px;font-weight:500;}
+.scard-pill.up{background:#E6F7EE;color:var(--green);}
+.scard-pill.down{background:var(--cr-p);color:var(--cr);}
+
+/* ═══════════ URGENCY BANNER ═══════════ */
+.urg-banner{background:linear-gradient(135deg,#FFF0F1,#FFF5F5);border:1.5px solid rgba(184,18,31,.22);border-left:4px solid var(--cr);border-radius:12px;padding:13px 18px;display:flex;align-items:center;gap:12px;margin-bottom:20px;font-size:13px;color:var(--ink2);animation:slideInLeft .3s;}
+.pulse-dot{width:10px;height:10px;border-radius:50%;background:var(--cr);flex-shrink:0;animation:pulse 1.3s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(184,18,31,.5);}50%{box-shadow:0 0 0 8px rgba(184,18,31,0);}}
+
+/* ═══════════ TABLE ═══════════ */
+.tcard{background:var(--white);border:1.5px solid var(--bd);border-radius:var(--radius);overflow:hidden;box-shadow:var(--sh);}
+table{width:100%;border-collapse:collapse;}
+thead{background:var(--ash);}
+th{text-align:left;padding:11px 16px;font-size:10.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#aaa;border-bottom:1.5px solid var(--bd);}
+td{padding:12px 16px;font-size:13px;border-bottom:1px solid var(--bd);color:var(--ink2);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(246,241,242,.7);}
+
+/* ═══════════ BLOOD BADGE ═══════════ */
+.bb{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:32px;padding:0 7px;background:var(--cr);color:#fff;border-radius:8px;font-size:11.5px;font-weight:700;box-shadow:0 2px 8px rgba(184,18,31,.25);}
+
+/* ═══════════ STATUS PILLS ═══════════ */
+.sp{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:18px;font-size:11.5px;font-weight:500;}
+.sp::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.sp.active{background:#E6F7EE;color:var(--green);}
+.sp.pending{background:#FFF4E0;color:var(--orange);}
+.sp.critical{background:var(--cr-p);color:var(--cr);}
+.sp.fulfilled{background:#EEF3FF;color:var(--blue);}
+.sp.cancelled{background:#F4F4F4;color:#888;}
+.sp.upcoming{background:#EEF3FF;color:var(--blue);}
+.sp.completed{background:#E6F7EE;color:var(--green);}
+
+/* ═══════════ BADGE ═══════════ */
+.badge{background:var(--cr);color:#fff;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:18px;}
+.badge.g{background:var(--green);}
+.badge.b{background:var(--blue);}
+.badge.o{background:var(--gold);color:var(--ink);}
+.badge.grey{background:#ddd;color:#666;}
+
+/* ═══════════ BUTTONS ═══════════ */
+.btn{padding:9px 18px;border-radius:10px;border:none;cursor:pointer;font-size:13px;font-family:'Outfit',sans-serif;font-weight:500;transition:all .18s;display:inline-flex;align-items:center;gap:7px;}
+.btn-p{background:var(--cr);color:#fff;box-shadow:0 3px 12px rgba(184,18,31,.3);}
+.btn-p:hover{background:var(--cr-d);transform:translateY(-1px);}
+.btn-s{background:var(--green);color:#fff;box-shadow:0 3px 10px rgba(22,122,66,.2);}
+.btn-s:hover{background:#12673a;}
+.btn-o{background:transparent;border:1.5px solid var(--bd);color:var(--ink2);}
+.btn-o:hover{background:var(--ash);}
+.btn-white{background:var(--white);border:1.5px solid rgba(255,255,255,.65);color:var(--ink);}
+.btn-white:hover{background:#fff;box-shadow:0 6px 18px rgba(18,5,8,.12);}
+.btn-gold{background:var(--gold);color:var(--ink);font-weight:600;}
+.btn-gold:hover{background:#bc9228;}
+.btn-danger{background:var(--cr);color:#fff;}
+.btn-sm{padding:5px 12px;font-size:11.5px;border-radius:8px;}
+.btn-xs{padding:4px 10px;font-size:11px;border-radius:7px;}
+
+/* ═══════════ FORM ═══════════ */
+.fcard{background:var(--white);border:1.5px solid var(--bd);border-radius:var(--radius);padding:24px;box-shadow:var(--sh);}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.full{grid-column:1/-1;}
+label{font-size:11.5px;font-weight:600;color:#888;letter-spacing:.3px;}
+input,select,textarea{padding:9px 12px;border:1.5px solid var(--bd);border-radius:9px;font-size:13px;font-family:'Outfit',sans-serif;color:var(--ink);background:var(--ash);transition:all .18s;outline:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--cr);background:var(--white);box-shadow:0 0 0 3px rgba(184,18,31,.06);}
+textarea{min-height:72px;resize:vertical;}
+
+/* ═══════════ MODAL ═══════════ */
+.moverlay{position:fixed;inset:0;background:rgba(18,5,8,.6);backdrop-filter:blur(5px);z-index:200;display:flex;align-items:center;justify-content:center;animation:fadeIn .18s;}
+.modal{background:var(--white);border-radius:20px;padding:28px;width:560px;max-width:96vw;max-height:90vh;overflow-y:auto;box-shadow:var(--sh2);animation:slideUp .22s;}
+.m-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:600;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;}
+.m-x{background:none;border:none;cursor:pointer;font-size:17px;color:#bbb;padding:4px;transition:color .15s;}
+.m-x:hover{color:var(--cr);}
+.m-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px;}
+
+/* ═══════════ SEARCH ═══════════ */
+.search-wrap{position:relative;margin-bottom:16px;}
+.search-wrap input{width:100%;padding-left:36px;}
+.s-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.4;pointer-events:none;}
+
+/* ═══════════ TABS ═══════════ */
+.tabs{display:flex;gap:3px;margin-bottom:16px;background:var(--white);border:1.5px solid var(--bd);border-radius:11px;padding:4px;width:fit-content;box-shadow:var(--sh);}
+.tab{padding:7px 16px;border-radius:8px;cursor:pointer;font-size:12.5px;color:#999;transition:all .18s;}
+.tab.active{background:var(--cr);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(184,18,31,.3);}
+.tab:hover:not(.active){background:var(--ash);color:var(--ink);}
+
+/* ═══════════ SECTION HEADER ═══════════ */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.st{font-family:'Playfair Display',serif;font-size:19px;font-weight:600;}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:24px;}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.divider{border:none;border-top:1px solid var(--bd);margin:24px 0;}
+
+/* ═══════════ INVENTORY ═══════════ */
+.inv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.inv-card{border-radius:13px;padding:18px;text-align:center;border:2px solid transparent;transition:all .2s;cursor:pointer;position:relative;overflow:hidden;}
+.inv-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.1);}
+.inv-card.r{background:#FFF0F1;color:var(--cr);}
+.inv-card.o{background:#FFF5EE;color:var(--orange);}
+.inv-card.g{background:#ECFAF3;color:var(--green);}
+.inv-card.b{background:#EEF3FF;color:var(--blue);}
+.inv-card:hover{border-color:currentColor;}
+.inv-lbl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.55;}
+.inv-type{font-family:'Playfair Display',serif;font-size:42px;font-weight:700;line-height:1;margin:5px 0 2px;}
+.inv-units{font-size:12.5px;opacity:.75;}
+.inv-bar{height:3.5px;border-radius:2px;background:rgba(0,0,0,.08);margin-top:10px;overflow:hidden;}
+.inv-fill{height:100%;border-radius:2px;background:currentColor;transition:width .6s;}
+
+/* ═══════════ ALERTS ═══════════ */
+.alert-list{display:flex;flex-direction:column;gap:8px;}
+.al{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border-radius:11px;border-left:3.5px solid;animation:slideInLeft .3s;}
+.al.critical{border-color:var(--cr);background:#FFF8F8;}
+.al.warning{border-color:var(--gold);background:#FFFAF0;}
+.al.info{border-color:var(--blue);background:#F0F4FF;}
+.al.success{border-color:var(--green);background:#EDF8F2;}
+.al-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.al-body{flex:1;}
+.al-title{font-size:13px;font-weight:600;}
+.al-sub{font-size:11.5px;color:#aaa;margin-top:2px;}
+.al-time{font-size:11px;color:#ccc;white-space:nowrap;}
+
+/* ═══════════ CAMP CARD ═══════════ */
+.camp-card{background:var(--white);border:1.5px solid var(--bd);border-radius:var(--radius);padding:18px;box-shadow:var(--sh);transition:transform .2s;}
+.camp-card:hover{transform:translateY(-2px);}
+.camp-progress{height:6px;background:var(--mist);border-radius:3px;overflow:hidden;margin:10px 0;}
+.camp-bar{height:100%;background:linear-gradient(90deg,var(--cr),var(--cr-g));border-radius:3px;transition:width .5s;}
+
+/* ═══════════ CHART BARS ═══════════ */
+.bars{display:flex;flex-direction:column;gap:7px;}
+.bar-row{display:flex;align-items:center;gap:9px;font-size:12px;}
+.bar-lbl{width:32px;font-weight:700;font-family:'Playfair Display',serif;font-size:14px;color:var(--cr);}
+.bar-outer{flex:1;height:20px;background:var(--ash);border-radius:5px;overflow:hidden;border:1px solid var(--bd);}
+.bar-inner{height:100%;border-radius:5px;display:flex;align-items:center;padding-left:7px;transition:width .7s cubic-bezier(.23,1,.32,1);}
+.bar-val{font-size:11px;font-weight:600;color:#fff;}
+.bar-pct{font-size:11px;color:#ccc;width:34px;text-align:right;}
+
+/* ═══════════ COMPAT ═══════════ */
+.compat-tbl{border-collapse:collapse;width:100%;font-size:11.5px;}
+.compat-tbl th,.compat-tbl td{padding:7px;text-align:center;border:1px solid var(--bd);}
+.compat-tbl th{background:var(--ash);font-weight:600;font-size:11px;}
+.cy{background:#E6F7EE;color:var(--green);font-weight:700;}
+.cn{background:var(--cr-p);color:var(--cr);}
+
+/* ═══════════ ELIG ═══════════ */
+.elig-box{border-radius:12px;padding:18px 22px;margin-top:16px;border:2px solid transparent;}
+.elig-box.yes{background:#ECFAF3;border-color:#A8E0BF;}
+.elig-box.no{background:var(--cr-p);border-color:#F4AAAA;}
+.elig-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;margin-bottom:5px;}
+
+/* ═══════════ TIMELINE ═══════════ */
+.timeline{display:flex;flex-direction:column;gap:0;}
+.tl-item{display:flex;gap:14px;padding-bottom:16px;position:relative;}
+.tl-item::before{content:'';position:absolute;left:16px;top:32px;bottom:0;width:1.5px;background:var(--bd);}
+.tl-item:last-child::before{display:none;}
+.tl-dot{width:33px;height:33px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid var(--white);box-shadow:0 2px 8px rgba(0,0,0,.1);}
+.tl-dot.r{background:var(--cr);}
+.tl-dot.g{background:var(--green);}
+.tl-dot.b{background:var(--blue);}
+.tl-dot.o{background:var(--orange);}
+.tl-text{padding-top:5px;}
+.tl-title{font-size:13px;font-weight:600;}
+.tl-sub{font-size:11.5px;color:#aaa;margin-top:2px;}
+.tl-time{font-size:11px;color:#ccc;}
+
+/* ═══════════ PROFILE ═══════════ */
+.profile-header{background:linear-gradient(135deg,var(--ink),var(--ink2));border-radius:16px;padding:28px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden;}
+.ph-bg{position:absolute;right:-30px;bottom:-30px;font-size:120px;opacity:.05;}
+.ph-avatar{width:60px;height:60px;border-radius:14px;background:var(--cr);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;margin-bottom:12px;box-shadow:0 4px 14px rgba(184,18,31,.4);}
+.ph-name{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:3px;}
+.ph-meta{font-size:12px;color:rgba(255,255,255,.45);display:flex;gap:12px;}
+
+/* ═══════════ TOAST ═══════════ */
+.toast-stack{position:fixed;bottom:22px;right:22px;z-index:1000;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;animation:slideUp .25s;display:flex;align-items:center;gap:10px;box-shadow:var(--sh2);max-width:340px;border-left:3px solid var(--green);}
+.toast.e{border-left-color:var(--cr);}
+.toast.i{border-left-color:var(--blue);}
+.toast.w{border-left-color:var(--gold);}
+.toast-x{background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:15px;margin-left:6px;}
+
+/* ═══════════ EMPTY ═══════════ */
+.empty{text-align:center;padding:44px 20px;}
+.empty-ico{font-size:38px;margin-bottom:10px;}
+.empty-txt{font-size:13.5px;color:#ccc;}
+
+/* ═══════════ NOTIFICATION PANEL ═══════════ */
+.notif-panel{position:absolute;top:52px;right:0;width:320px;background:var(--white);border:1.5px solid var(--bd);border-radius:14px;box-shadow:var(--sh2);z-index:300;animation:slideUp .2s;}
+.np-head{padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;}
+.np-title{font-weight:600;font-size:14px;}
+.np-item{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;gap:10px;cursor:pointer;transition:background .15s;}
+.np-item:hover{background:var(--ash);}
+.np-item:last-child{border:none;}
+.np-ico{font-size:18px;flex-shrink:0;}
+.np-txt{font-size:12.5px;font-weight:500;}
+.np-sub{font-size:11px;color:#aaa;margin-top:2px;}
+
+/* ═══════════ ANIMATIONS ═══════════ */
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-14px);}to{opacity:1;transform:translateX(0);}}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spin{animation:spin .9s linear infinite;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ──────── CONSTANTS ────────────────────────────────────────
+const BT = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+const MAX = {'A+':80,'A-':50,'B+':70,'B-':45,'AB+':40,'AB-':30,'O+':90,'O-':60};
+const COMPAT = {
+  'A+': {to:['A+','AB+'], from:['A+','A-','O+','O-']},
+  'A-': {to:['A+','A-','AB+','AB-'], from:['A-','O-']},
+  'B+': {to:['B+','AB+'], from:['B+','B-','O+','O-']},
+  'B-': {to:['B+','B-','AB+','AB-'], from:['B-','O-']},
+  'AB+':{to:['AB+'], from:[...BT]},
+  'AB-':{to:['AB+','AB-'], from:['A-','B-','AB-','O-']},
+  'O+': {to:['A+','B+','AB+','O+'], from:['O+','O-']},
+  'O-': {to:[...BT], from:['O-']},
+};
+
+// ──────── API LAYER ────────────────────────────────────────
+const API_BASE = 'http://localhost:3000/api';
+let _token = null;
+
+const api = {
+  setToken(t){ _token = t; },
+  headers(){ return { 'Content-Type':'application/json', ..._token ? {Authorization:`Bearer ${_token}`} : {} }; },
+
+  async post(path, body){
+    const r = await fetch(API_BASE+path, {method:'POST', headers:api.headers(), body:JSON.stringify(body)});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.message || 'Request failed');
+    return d;
+  },
+  async get(path){
+    const r = await fetch(API_BASE+path, {headers:api.headers()});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.message || 'Request failed');
+    return d;
+  },
+  async put(path, body){
+    const r = await fetch(API_BASE+path, {method:'PUT', headers:api.headers(), body:JSON.stringify(body)});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.message || 'Request failed');
+    return d;
+  },
+  async patch(path, body){
+    const r = await fetch(API_BASE+path, {method:'PATCH', headers:api.headers(), body:JSON.stringify(body)});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.message || 'Request failed');
+    return d;
+  },
+  async del(path){
+    const r = await fetch(API_BASE+path, {method:'DELETE', headers:api.headers()});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.message || 'Request failed');
+    return d;
+  },
+};
+
+// Demo credentials shown in UI
+const ACCOUNTS = [
+  {email:'admin@sanjeevani.in',  password:'admin123',  role:'Admin',  name:'Admin User',        dept:'Department Head'},
+  {email:'staff@sanjeevani.in',  password:'staff123',  role:'Staff',  name:'Staff User',        dept:'Blood Bank Staff'},
+  {email:'doctor@sanjeevani.in', password:'doctor123', role:'Doctor', name:'Dr. Riya Sharma',    dept:'AIIMS Rishikesh'},
+];
+
+// ──────── LOGIN PAGE ───────────────────────────────────────
+function LoginPage({onLogin}){
+  const [role,setRole]=useState('Admin');
+  const [email,setEmail]=useState('');
+  const [pass,setPass]=useState('');
+  const [showPass,setShowPass]=useState(false);
+  const [loading,setLoading]=useState(false);
+  const [error,setError]=useState('');
+  const [shake,setShake]=useState(false);
+
+  const prefill = (acc) => { setEmail(acc.email); setPass(acc.password); setRole(acc.role); setError(''); };
+
+  const submit = async () => {
+    if(!email||!pass){setError('Please enter your credentials');return;}
+    setLoading(true); setError('');
+    try {
+      const data = await api.post('/auth/login', {email, password:pass});
+      api.setToken(data.access_token);
+      onLogin({...data.user, token: data.access_token});
+    } catch(err) {
+      setError(err.message || 'Invalid email or password');
+      setShake(true); setTimeout(()=>setShake(false),500);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="login-root">
+      <div className="login-bg">
+        <div className="login-grid-lines"/>
+        <div className="login-bg-circle"/>
+        <div className="login-bg-circle"/>
+        <div className="login-bg-circle"/>
+      </div>
+
+      <div className="login-left">
+        <div className="login-brand-row">
+          <div className="login-drop">
+            <svg viewBox="0 0 54 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M27 6C27 6 10 22 10 33C10 42.4 17.6 50 27 50C36.4 50 44 42.4 44 33C44 22 27 6 27 6Z" fill="#B8121F"/>
+              <path d="M27 10C27 10 12 24.5 12 34C12 42.3 18.7 49 27 49C35.3 49 42 42.3 42 34C42 24.5 27 10 27 10Z" fill="#E01828" opacity=".7"/>
+              <path d="M22 34C22 34 19 38 22 41C25 44 30 43 32 40" stroke="white" strokeWidth="2" strokeLinecap="round" opacity=".5"/>
+            </svg>
+          </div>
+          <div>
+            <div className="login-brand-name">Sanjeevani</div>
+            <div className="login-brand-sub">Blood Bank System</div>
+          </div>
+        </div>
+
+        <div className="login-headline">
+          Every drop<br/>saves a <em>life.</em>
+        </div>
+        <div className="login-sub">
+          A comprehensive digital platform for managing blood bank operations — donors, inventory, emergency requests, and donation camps — all in one place.
+        </div>
+        <div className="login-stats">
+          <div>
+            <div className="login-stat-val">3,000+</div>
+            <div className="login-stat-lbl">Blood Banks</div>
+          </div>
+          <div className="login-stat-bar"/>
+          <div>
+            <div className="login-stat-val">42M</div>
+            <div className="login-stat-lbl">Units Managed</div>
+          </div>
+          <div className="login-stat-bar"/>
+          <div>
+            <div className="login-stat-val">99.8%</div>
+            <div className="login-stat-lbl">Uptime</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="login-right">
+        <div className="login-card" style={shake?{animation:'shake .4s'}:{}}>
+          <div className="login-title">Welcome back</div>
+          <div className="login-title-sub">Sign in to continue to Sanjeevani</div>
+
+          <div className="login-role-tabs">
+            {[{r:'Admin',ico:'👨‍💼'},{r:'Staff',ico:'🏥'},{r:'Doctor',ico:'👨‍⚕️'}].map(({r,ico})=>(
+              <div key={r} className={`login-role-btn${role===r?' active':''}`} onClick={()=>setRole(r)}>
+                <div className="role-icon">{ico}</div>
+                <span className="role-name">{r}</span>
+              </div>
+            ))}
+          </div>
+
+          {error && <div className="l-error">⚠ {error}</div>}
+
+          <div className="l-group">
+            <div className="l-label">Email Address</div>
+            <div className="l-input-wrap">
+              <span className="l-icon">✉️</span>
+              <input className="l-input" type="email" placeholder="you@sanjeevani.in" value={email} onChange={e=>setEmail(e.target.value)} onKeyDown={e=>e.key==='Enter'&&submit()} />
+            </div>
+          </div>
+          <div className="l-group">
+            <div className="l-label">Password</div>
+            <div className="l-input-wrap">
+              <span className="l-icon">🔒</span>
+              <input className="l-input" type={showPass?'text':'password'} placeholder="••••••••" value={pass} onChange={e=>setPass(e.target.value)} onKeyDown={e=>e.key==='Enter'&&submit()} />
+              <button className="l-eye" onClick={()=>setShowPass(!showPass)}>{showPass?'🙈':'👁️'}</button>
+            </div>
+          </div>
+
+          <button className="l-btn" onClick={submit} disabled={loading}>
+            {loading ? <span className="spin">⏳</span> : null}
+            {loading ? 'Signing in…' : `Sign in as ${role}`}
+          </button>
+
+          <div className="l-divider">Quick demo access</div>
+          <div className="l-demo-grid">
+            {ACCOUNTS.map(a=>(
+              <button key={a.role} className="l-demo-btn" onClick={()=>prefill(a)}>
+                <span>{a.role}</span>
+                <span className="l-demo-note">Demo login</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ──────── TOAST MANAGER ───────────────────────────────────
+function Toasts({toasts, dismiss}){
+  return (
+    <div className="toast-stack">
+      {toasts.map(t=>(
+        <div key={t.id} className={`toast ${t.type||''}`}>
+          <span>{t.type==='e'?'❌':t.type==='w'?'⚠️':t.type==='i'?'ℹ️':'✅'}</span>
+          <span style={{flex:1}}>{t.msg}</span>
+          <button className="toast-x" onClick={()=>dismiss(t.id)}>✕</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ──────── NOTIFICATION PANEL ──────────────────────────────
+function NotifPanel({inventory, requests, onClose}){
+  const items=[];
+  Object.entries(inventory).forEach(([t,v])=>{
+    if((v/MAX[t])*100<20) items.push({ico:'🩸',txt:`${t} stock critically low`,sub:`Only ${v} units left`,color:'var(--cr)'});
+  });
+  requests.filter(r=>r.urgency==='critical'&&r.status==='pending').forEach(r=>{
+    items.push({ico:'🚨',txt:`Critical: ${r.blood} needed`,sub:`${r.patient} @ ${r.hospital}`,color:'var(--cr)'});
+  });
+  if(items.length===0) items.push({ico:'✅',txt:'No critical alerts',sub:'All systems normal',color:'var(--green)'});
+  return (
+    <div className="notif-panel">
+      <div className="np-head"><span className="np-title">Notifications</span><button onClick={onClose} style={{background:'none',border:'none',cursor:'pointer',color:'#aaa'}}>✕</button></div>
+      {items.slice(0,6).map((it,i)=>(
+        <div key={i} className="np-item">
+          <span className="np-ico">{it.ico}</span>
+          <div><div className="np-txt" style={{color:it.color}}>{it.txt}</div><div className="np-sub">{it.sub}</div></div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ──────── DASHBOARD ───────────────────────────────────────
+function Dashboard({donors,requests,inventory,camps,activity,user}){
+  const totalUnits=Object.values(inventory).reduce((a,b)=>a+b,0);
+  const totalCap=Object.values(MAX).reduce((a,b)=>a+b,0);
+  const pendingReqs=requests.filter(r=>r.status==='pending').length;
+  const critReqs=requests.filter(r=>r.urgency==='critical'&&r.status==='pending').length;
+  const critStocks=Object.entries(inventory).filter(([t,v])=>(v/MAX[t])*100<20).length;
+  const fulfillRate=requests.length?Math.round((requests.filter(r=>r.status==='fulfilled').length/requests.length)*100):0;
+
+  return (
+    <div>
+      {(critReqs>0||critStocks>0)&&(
+        <div className="urg-banner">
+          <div className="pulse-dot"/>
+          <span>
+            {critReqs>0&&<strong>{critReqs} critical blood request{critReqs>1?'s':''} pending. </strong>}
+            {critStocks>0&&<strong>{critStocks} blood type{critStocks>1?'s':''} critically low. </strong>}
+            Immediate action required.
+          </span>
+        </div>
+      )}
+
+      <div className="stats-row">
+        <div className="scard r">
+          <div className="scard-icon">👥</div>
+          <div className="scard-lbl">Registered Donors</div>
+          <div className="scard-val">{donors.length}</div>
+          <div className={`scard-pill up`}>▲ {donors.filter(d=>d.eligible).length} eligible now</div>
+        </div>
+        <div className="scard o">
+          <div className="scard-icon">🩸</div>
+          <div className="scard-lbl">Total Blood Units</div>
+          <div className="scard-val">{totalUnits}</div>
+          <div className="scard-sub">{Math.round(totalUnits/totalCap*100)}% of capacity</div>
+        </div>
+        <div className="scard b">
+          <div className="scard-icon">📋</div>
+          <div className="scard-lbl">Pending Requests</div>
+          <div className="scard-val">{pendingReqs}</div>
+          {critReqs>0&&<div className="scard-pill down">▼ {critReqs} critical</div>}
+          {critReqs===0&&<div className="scard-sub">No critical cases</div>}
+        </div>
+        <div className="scard g">
+          <div className="scard-icon">✅</div>
+          <div className="scard-lbl">Fulfillment Rate</div>
+          <div className="scard-val">{fulfillRate}%</div>
+          <div className={`scard-pill up`}>▲ {requests.filter(r=>r.status==='fulfilled').length} fulfilled</div>
+        </div>
+      </div>
+
+      <div className="two">
+        <div>
+          <div className="sh"><div className="st">Inventory Overview</div><span className="badge">{critStocks} Low</span></div>
+          <div className="fcard" style={{padding:'18px'}}>
+            <div className="bars">
+              {Object.entries(inventory).map(([t,v])=>{
+                const pct=Math.round((v/MAX[t])*100);
+                const low=pct<20,mid=pct<50;
+                return (
+                  <div key={t} className="bar-row">
+                    <span className="bar-lbl">{t}</span>
+                    <div className="bar-outer">
+                      <div className="bar-inner" style={{width:`${Math.max(pct,2)}%`,background:low?'linear-gradient(90deg,#B8121F,#E01828)':mid?'linear-gradient(90deg,#B85800,#E07000)':'linear-gradient(90deg,#167A42,#1FA854)'}}>
+                        {pct>10&&<span className="bar-val">{v}</span>}
+                      </div>
+                    </div>
+                    <span className="bar-pct">{pct}%</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+        <div>
+          <div className="sh"><div className="st">Recent Activity</div></div>
+          <div className="fcard" style={{padding:'16px 18px'}}>
+            <div className="timeline">
+              {activity.map((a,i)=>(
+                <div key={i} className="tl-item">
+                  <div className={`tl-dot ${a.type}`}>{a.icon}</div>
+                  <div className="tl-text">
+                    <div className="tl-title">{a.text}</div>
+                    <div className="tl-sub">{a.sub}</div>
+                    <div className="tl-time">{a.time}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="two">
+        <div>
+          <div className="sh"><div className="st">Recent Blood Requests</div></div>
+          <div className="tcard">
+            <table>
+              <thead><tr><th>Patient</th><th>Blood</th><th>Urgency</th><th>Status</th></tr></thead>
+              <tbody>
+                {requests.slice(-5).reverse().map(r=>(
+                  <tr key={r.id}>
+                    <td><div style={{fontWeight:500}}>{r.patient}</div><div style={{fontSize:11,color:'#bbb'}}>{r.hospital}</div></td>
+                    <td><span className="bb">{r.blood}</span></td>
+                    <td><span className={`sp ${r.urgency==='critical'?'critical':'active'}`}>{r.urgency}</span></td>
+                    <td><span className={`sp ${r.status}`}>{r.status}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div className="sh"><div className="st">Upcoming Camps</div></div>
+          <div style={{display:'flex',flexDirection:'column',gap:10}}>
+            {camps.filter(c=>c.status!=='completed').slice(0,3).map(c=>(
+              <div key={c.id} className="camp-card">
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:6}}>
+                  <div style={{fontWeight:600,fontSize:13}}>{c.name}</div>
+                  <span className={`sp ${c.status}`}>{c.status}</span>
+                </div>
+                <div style={{fontSize:11.5,color:'#aaa',marginBottom:6}}>📍 {c.venue} · 📅 {c.date}</div>
+                <div className="camp-progress">
+                  <div className="camp-bar" style={{width:`${Math.round(c.registered/c.capacity*100)}%`}}/>
+                </div>
+                <div style={{fontSize:11,color:'#bbb'}}>{c.registered}/{c.capacity} registered</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ──────── DONORS PAGE ─────────────────────────────────────
+function DonorsPage({donors,setDonors,addActivity,toast,user,refresh}){
+  const [tab,setTab]=useState('all');
+  const [q,setQ]=useState('');
+  const [modal,setModal]=useState(false);
+  const [sel,setSel]=useState(null);
+  const [sortBy,setSortBy]=useState('name');
+  const blank={name:'',blood:'O+',age:'',gender:'Male',phone:'',email:'',city:'',weight:'',lastDonation:'',notes:'',eligible:'true'};
+  const [form,setForm]=useState(blank);
+  const f=v=>setForm(p=>({...p,...v}));
+
+  const list=donors.filter(d=>{
+    const mt=tab==='all'?true:tab==='eligible'?d.eligible:!d.eligible;
+    const ms=!q||[d.name,d.blood,d.city,d.phone].some(s=>s?.toLowerCase().includes(q.toLowerCase()));
+    return mt&&ms;
+  }).sort((a,b)=>sortBy==='name'?a.name.localeCompare(b.name):sortBy==='donations'?b.donations-a.donations:sortBy==='blood'?a.blood.localeCompare(b.blood):0);
+
+  const add=async()=>{
+    if(!form.name||!form.phone){toast('Name and phone required','e');return;}
+    const age=+form.age;
+    if(age&&(age<18||age>65)){toast('Age must be 18–65','e');return;}
+    try{
+      await api.post('/donors',{...form,age,weight:+form.weight,eligible:form.eligible==='true'});
+      await api.post('/activity',{type:'g',icon:'👤',text:`New donor ${form.name} registered`,sub:`Blood type ${form.blood}`});
+      toast(`Donor ${form.name} registered`);
+      setModal(false);setForm(blank);
+      refresh();
+    }catch(e){toast(e.message,'e');}
+  };
+
+  const toggle=async(id)=>{
+    const d=donors.find(x=>x.id===id);
+    try{
+      await api.put(`/donors/${id}`,{eligible:!d.eligible});
+      toast(`${d.name} marked ${d.eligible?'ineligible':'eligible'}`,'i');
+      refresh();
+    }catch(e){toast(e.message,'e');}
+  };
+
+  const remove=async(id)=>{
+    const d=donors.find(x=>x.id===id);
+    try{
+      await api.del(`/donors/${id}`);
+      setSel(null);toast(`${d.name} removed`,'i');
+      refresh();
+    }catch(e){toast(e.message,'e');}
+  };
+
+  const canAct = user.role==='Admin'||user.role==='Staff';
+
+  return (
+    <div>
+      <div className="sh">
+        <div className="st">Donor Registry</div>
+        {canAct&&<button className="btn btn-p" onClick={()=>setModal(true)}>+ Register Donor</button>}
+      </div>
+
+      <div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',marginBottom:4}}>
+        <div className="tabs">
+          {['all','eligible','ineligible'].map(t=>(
+            <div key={t} className={`tab ${tab===t?'active':''}`} onClick={()=>setTab(t)}>
+              {t.charAt(0).toUpperCase()+t.slice(1)} ({t==='all'?donors.length:t==='eligible'?donors.filter(d=>d.eligible).length:donors.filter(d=>!d.eligible).length})
+            </div>
+          ))}
+        </div>
+        <div style={{display:'flex',gap:8,alignItems:'center',marginLeft:'auto',flexShrink:0}}>
+          <span style={{fontSize:12,color:'#aaa'}}>Sort:</span>
+          <select value={sortBy} onChange={e=>setSortBy(e.target.value)} style={{padding:'6px 10px',fontSize:12,width:'auto'}}>
+            <option value="name">Name</option>
+            <option value="donations">Donations</option>
+            <option value="blood">Blood Type</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="search-wrap">
+        <span className="s-ico">🔍</span>
+        <input placeholder="Search by name, blood type, city or phone…" value={q} onChange={e=>setQ(e.target.value)}/>
+      </div>
+
+      <div className="tcard">
+        <table>
+          <thead><tr><th>Donor</th><th>Blood</th><th>Age/Gender</th><th>Contact</th><th>City</th><th>Last Donation</th><th>Total</th><th>Status</th>{canAct&&<th>Actions</th>}</tr></thead>
+          <tbody>
+            {list.map(d=>(
+              <tr key={d.id} style={{cursor:'pointer'}} onClick={()=>setSel(d)}>
+                <td>
+                  <div style={{display:'flex',gap:9,alignItems:'center'}}>
+                    <div style={{width:32,height:32,borderRadius:9,background:d.eligible?'var(--green)':'#ccc',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontWeight:700,fontSize:12,flexShrink:0}}>{d.name[0]}</div>
+                    <div><div style={{fontWeight:500}}>{d.name}</div><div style={{fontSize:11,color:'#bbb'}}>{d.email||'—'}</div></div>
+                  </div>
+                </td>
+                <td><span className="bb">{d.blood}</span></td>
+                <td style={{fontSize:12}}>{d.age||'—'} / {d.gender?d.gender[0]:'—'}</td>
+                <td style={{fontSize:12}}>{d.phone}</td>
+                <td style={{fontSize:12}}>{d.city||'—'}</td>
+                <td style={{fontSize:12,color:d.lastDonation?'var(--ink2)':'#ccc'}}>{d.lastDonation||'Never'}</td>
+                <td><span style={{background:'var(--cr-p)',color:'var(--cr)',fontSize:11,fontWeight:700,padding:'2px 8px',borderRadius:6}}>{d.donations}×</span></td>
+                <td><span className={`sp ${d.eligible?'active':'pending'}`}>{d.eligible?'Eligible':'Ineligible'}</span></td>
+                {canAct&&<td onClick={e=>e.stopPropagation()}><button className="btn btn-o btn-xs" onClick={()=>toggle(d.id)}>{d.eligible?'Defer':'Reinstate'}</button></td>}
+              </tr>
+            ))}
+            {list.length===0&&<tr><td colSpan={9}><div className="empty"><div className="empty-ico">👥</div><div className="empty-txt">No donors found</div></div></td></tr>}
+          </tbody>
+        </table>
+      </div>
+
+      {/* ADD MODAL */}
+      {modal&&(
+        <div className="moverlay" onClick={e=>e.target===e.currentTarget&&setModal(false)}>
+          <div className="modal">
+            <div className="m-title">Register New Donor<button className="m-x" onClick={()=>setModal(false)}>✕</button></div>
+            <div className="fgrid">
+              <div className="fg full"><label>Full Name *</label><input placeholder="Donor's full name" value={form.name} onChange={e=>f({name:e.target.value})}/></div>
+              <div className="fg"><label>Blood Group *</label><select value={form.blood} onChange={e=>f({blood:e.target.value})}>{BT.map(b=><option key={b}>{b}</option>)}</select></div>
+              <div className="fg"><label>Gender</label><select value={form.gender} onChange={e=>f({gender:e.target.value})}><option>Male</option><option>Female</option><option>Other</option></select></div>
+              <div className="fg"><label>Age (18–65)</label><input type="number" min="18" max="65" placeholder="Years" value={form.age} onChange={e=>f({age:e.target.value})}/></div>
+              <div className="fg"><label>Weight (≥ 50 kg)</label><input type="number" min="50" placeholder="kg" value={form.weight} onChange={e=>f({weight:e.target.value})}/></div>
+              <div className="fg"><label>Phone *</label><input placeholder="10-digit number" value={form.phone} onChange={e=>f({phone:e.target.value})}/></div>
+              <div className="fg"><label>Email</label><input type="email" placeholder="Optional" value={form.email} onChange={e=>f({email:e.target.value})}/></div>
+              <div className="fg"><label>City</label><input placeholder="Dehradun" value={form.city} onChange={e=>f({city:e.target.value})}/></div>
+              <div className="fg"><label>Last Donation Date</label><input type="date" value={form.lastDonation} onChange={e=>f({lastDonation:e.target.value})}/></div>
+              <div className="fg"><label>Eligibility Status</label><select value={form.eligible} onChange={e=>f({eligible:e.target.value})}><option value="true">Eligible</option><option value="false">Ineligible</option></select></div>
+              <div className="fg full"><label>Medical Notes</label><textarea placeholder="Any relevant health notes, conditions, medications…" value={form.notes} onChange={e=>f({notes:e.target.value})}/></div>
+            </div>
+            <div className="m-actions"><button className="btn btn-o" onClick={()=>setModal(false)}>Cancel</button><button className="btn btn-p" onClick={add}>Register Donor</button></div>
+          </div>
+        </div>
+      )}
+
+      {/* DETAIL MODAL */}
+      {sel&&(
+        <div className="moverlay" onClick={e=>e.target===e.currentTarget&&setSel(null)}>
+          <div className="modal">
+            <div className="profile-header">
+              <div className="ph-bg">🩸</div>
+              <div className="ph-avatar">{sel.name[0]}</div>
+              <div className="ph-name">{sel.name}</div>
+              <div className="ph-meta">
+                <span>{sel.gender||'—'}</span><span>·</span>
+                <span>{sel.age||'—'} yrs</span><span>·</span>
+                <span>{sel.city||'—'}</span>
+              </div>
+            </div>
+            <div className="fgrid" style={{rowGap:12}}>
+              {[['Blood Type',<span className="bb">{sel.blood}</span>],['Phone',sel.phone],['Email',sel.email||'—'],['Weight',sel.weight?sel.weight+' kg':'—'],['Total Donations',sel.donations+' times'],['Last Donated',sel.lastDonation||'Never'],['Eligibility',<span className={`sp ${sel.eligible?'active':'pending'}`}>{sel.eligible?'Eligible':'Ineligible'}</span>]].map(([l,v])=>(
+                <div key={l}><div style={{fontSize:11,color:'#aaa',marginBottom:3}}>{l}</div><div style={{fontSize:13,fontWeight:500}}>{v}</div></div>
+              ))}
+            </div>
+            {sel.notes&&<div style={{marginTop:14,padding:'10px 13px',background:'var(--ash)',borderRadius:9,fontSize:12,color:'#777'}}><strong>Notes:</strong> {sel.notes}</div>}
+            {canAct&&<div className="m-actions" style={{borderTop:'1px solid var(--bd)',paddingTop:14}}>
+              <button className="btn btn-danger btn-sm" onClick={()=>remove(sel.id)}>Remove</button>
+              <button className="btn btn-o btn-sm" onClick={()=>toggle(sel.id)}>{sel.eligible?'Mark Ineligible':'Mark Eligible'}</button>
+              <button className="btn btn-o" onClick={()=>setSel(null)}>Close</button>
+            </div>}
+            {!canAct&&<div className="m-actions"><button className="btn btn-o" onClick={()=>setSel(null)}>Close</button></div>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ──────── REQUESTS PAGE ───────────────────────────────────
+function RequestsPage({requests,setRequests,inventory,setInventory,addActivity,toast,user,refresh}){
+  const [tab,setTab]=useState('all');
+  const [q,setQ]=useState('');
+  const [modal,setModal]=useState(false);
+  const blank={patient:'',hospital:'',blood:'A+',units:'1',urgency:'normal',doctor:'',notes:''};
+  const [form,setForm]=useState(blank);
+  const f=v=>setForm(p=>({...p,...v}));
+  const canAct=user.role!=='Doctor'||true; // all roles can submit
+
+  const list=requests.filter(r=>{
+    const mt=tab==='all'?true:tab==='critical'?r.urgency==='critical'&&r.status==='pending':r.status===tab;
+    const ms=!q||[r.patient,r.hospital,r.blood,r.doctor].some(s=>s?.toLowerCase().includes(q.toLowerCase()));
+    return mt&&ms;
+  }).sort((a,b)=>{
+    if(a.urgency==='critical'&&b.urgency!=='critical')return -1;
+    if(b.urgency==='critical'&&a.urgency!=='critical')return 1;
+    return new Date(b.date)-new Date(a.date);
+  });
+
+  const add=async()=>{
+    if(!form.patient||!form.hospital){toast('Patient name and hospital required','e');return;}
+    try{
+      await api.post('/requests',{...form,units:+form.units,status:'pending',date:today()});
+      await api.post('/activity',{type:'b',icon:'📋',text:`Blood request: ${form.blood} for ${form.patient}`,sub:form.hospital});
+      toast(`Request for ${form.patient} (${form.blood}) submitted`);
+      setModal(false);setForm(blank);
+      refresh();
+    }catch(e){toast(e.message,'e');}
+  };
+
+  const fulfill=async(id)=>{
+    const r=requests.find(x=>x.id===id);
+    if(!r)return;
+    try{
+      await api.patch(`/requests/${id}/status`,{status:'fulfilled'});
+      await api.post('/activity',{type:'r',icon:'🩸',text:`${r.units} unit(s) ${r.blood} dispatched`,sub:`${r.patient} @ ${r.hospital}`});
+      toast(`${r.units} unit(s) of ${r.blood} dispatched to ${r.hospital}`);
+      refresh();
+    }catch(e){toast(e.message,'e');}
+  };
+
+  const cancel=async(id)=>{
+    try{
+      await api.patch(`/requests/${id}/status`,{status:'cancelled'});
+      toast('Request cancelled','i');
+      refresh();
+    }catch(e){toast(e.message,'e');}
+  };
+
+  const tabs=['all','pending','fulfilled','cancelled','critical'];
+
+  return (
+    <div>
+      <div className="sh">
+        <div className="st">Blood Requests</div>
+        <button className="btn btn-p" onClick={()=>setModal(true)}>+ New Request</button>
+      </div>
+      <div className="tabs">
+        {tabs.map(t=>(
+          <div key={t} className={`tab ${tab===t?'active':''}`} onClick={()=>setTab(t)}>
+            {t.charAt(0).toUpperCase()+t.slice(1)}
+            <span style={{marginLeft:4,opacity:.65,fontSize:11}}>
+              ({t==='all'?requests.length:t==='critical'?requests.filter(r=>r.urgency==='critical'&&r.status==='pending').length:requests.filter(r=>r.status===t).length})
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="search-wrap">
+        <span className="s-ico">🔍</span>
+        <input placeholder="Search patient, hospital, blood type or doctor…" value={q} onChange={e=>setQ(e.target.value)}/>
+      </div>
+      <div className="tcard">
+        <table>
+          <thead><tr><th>Patient</th><th>Hospital</th><th>Doctor</th><th>Blood</th><th>Units</th><th>Urgency</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            {list.map(r=>(
+              <tr key={r.id} style={r.urgency==='critical'&&r.status==='pending'?{background:'rgba(184,18,31,.03)'}:{}}>
+                <td>
+                  <div style={{fontWeight:500,display:'flex',alignItems:'center',gap:6}}>
+                    {r.urgency==='critical'&&r.status==='pending'&&<span style={{width:6,height:6,borderRadius:50,background:'var(--cr)',display:'inline-block',animation:'pulse 1.3s infinite'}}/>}
+                    {r.patient}
+                  </div>
+                  {r.notes&&<div style={{fontSize:11,color:'#bbb'}}>{r.notes.slice(0,30)}</div>}
+                </td>
+                <td style={{fontSize:12}}>{r.hospital}</td>
+                <td style={{fontSize:12,color:'#aaa'}}>{r.doctor||'—'}</td>
+                <td><span className="bb">{r.blood}</span></td>
+                <td><strong>{r.units}</strong></td>
+                <td><span className={`sp ${r.urgency==='critical'?'critical':'active'}`}>{r.urgency}</span></td>
+                <td style={{fontSize:11.5,color:'#aaa'}}>{r.date}</td>
+                <td><span className={`sp ${r.status}`}>{r.status}</span></td>
+                <td>
+                  {r.status==='pending'&&user.role!=='Doctor'&&(
+                    <div style={{display:'flex',gap:5}}>
+                      <button className="btn btn-s btn-xs" onClick={()=>fulfill(r.id)}>Fulfill</button>
+                      <button className="btn btn-o btn-xs" onClick={()=>cancel(r.id)}>Cancel</button>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {list.length===0&&<tr><td colSpan={9}><div className="empty"><div className="empty-ico">📋</div><div className="empty-txt">No requests found</div></div></td></tr>}
+          </tbody>
+        </table>
+      </div>
+
+      {modal&&(
+        <div className="moverlay" onClick={e=>e.target===e.currentTarget&&setModal(false)}>
+          <div className="modal">
+            <div className="m-title">New Blood Request<button className="m-x" onClick={()=>setModal(false)}>✕</button></div>
+            <div className="fgrid">
+              <div className="fg"><label>Patient Name *</label><input placeholder="Full name" value={form.patient} onChange={e=>f({patient:e.target.value})}/></div>
+              <div className="fg"><label>Hospital *</label><input placeholder="Hospital name" value={form.hospital} onChange={e=>f({hospital:e.target.value})}/></div>
+              <div className="fg"><label>Blood Group</label><select value={form.blood} onChange={e=>f({blood:e.target.value})}>{BT.map(b=><option key={b}>{b}</option>)}</select></div>
+              <div className="fg"><label>Units Required</label><input type="number" min="1" max="20" value={form.units} onChange={e=>f({units:e.target.value})}/></div>
+              <div className="fg"><label>Requesting Doctor</label><input placeholder="Dr. Name" value={form.doctor} onChange={e=>f({doctor:e.target.value})}/></div>
+              <div className="fg"><label>Urgency Level</label>
+                <select value={form.urgency} onChange={e=>f({urgency:e.target.value})}>
+                  <option value="normal">Normal</option>
+                  <option value="critical">🚨 Critical / Emergency</option>
+                </select>
+              </div>
+              <div className="fg full"><label>Clinical Notes</label><textarea placeholder="Reason, diagnosis, special requirements…" value={form.notes} onChange={e=>f({notes:e.target.value})}/></div>
+            </div>
+            <div className="m-actions"><button className="btn btn-o" onClick={()=>setModal(false)}>Cancel</button><button className="btn btn-p" onClick={add}>Submit Request</button></div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ──────── INVENTORY PAGE ──────────────────────────────────
+function InventoryPage({inventory,setInventory,addActivity,toast,user,refresh}){
+  const [editType,setEditType]=useState(null);
+  const [editVal,setEditVal]=useState('');
+  const [mode,setMode]=useState('set');
+  const C=['r','o','g','b','r','o','g','b'];
+  const canEdit=user.role==='Admin'||user.role==='Staff';
+
+  const save=async()=>{
+    const v=parseInt(editVal);
+    if(isNaN(v)||v<0){toast('Enter valid number','e');return;}
+    try{
+      const encoded=encodeURIComponent(editType);
+      if(mode==='set') await api.put(`/inventory/${encoded}/units`,{units:v});
+      else if(mode==='add') await api.post(`/inventory/${encoded}/add`,{amount:v});
+      else await api.post(`/inventory/${encoded}/deduct`,{amount:v});
+      await api.post('/activity',{type:'o',icon:'📦',text:`${editType} inventory ${mode==='add'?'restocked':'updated'}`,sub:`${mode} ${v} units`});
+      toast(`${editType} inventory updated`);
+      setEditType(null);
+      refresh();
+    }catch(e){toast(e.message,'e');}
+  };
+
+  const tot=Object.values(inventory).reduce((a,b)=>a+b,0);
+  const cap=Object.values(MAX).reduce((a,b)=>a+b,0);
+
+  return (
+    <div>
+      <div className="sh">
+        <div className="st">Blood Inventory</div>
+        <div style={{display:'flex',gap:8}}>
+          <span className="badge o">Total: {tot}/{cap} units</span>
+          <span className="badge">{Object.entries(inventory).filter(([t,v])=>(v/MAX[t])*100<20).length} Critical</span>
+        </div>
+      </div>
+
+      {Object.entries(inventory).some(([t,v])=>(v/MAX[t])*100<20)&&(
+        <div className="urg-banner">
+          <div className="pulse-dot"/>
+          <span>Some blood types are critically low. Schedule donation camp or contact eligible donors immediately.</span>
+        </div>
+      )}
+
+      <div className="inv-grid">
+        {Object.entries(inventory).map(([type,units],i)=>{
+          const max=MAX[type],pct=Math.round((units/max)*100);
+          const isLow=pct<20,isMid=pct<50;
+          const col=isLow?'r':isMid?'o':C[i];
+          return (
+            <div key={type} className={`inv-card ${col}`} onClick={()=>{if(canEdit){setEditType(type);setEditVal('');setMode('set');}}}>
+              <div className="inv-lbl">{isLow?'⚠ CRITICAL':isMid?'↓ LOW':'✓ AVAILABLE'}</div>
+              <div className="inv-type">{type}</div>
+              <div className="inv-units">{units} / {max} units</div>
+              <div className="inv-bar"><div className="inv-fill" style={{width:pct+'%'}}/></div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="tcard">
+        <table>
+          <thead><tr><th>Blood Type</th><th>Available Units</th><th>Max Capacity</th><th>Fill Level</th><th>Status</th><th>Shelf Life</th>{canEdit&&<th>Update</th>}</tr></thead>
+          <tbody>
+            {Object.entries(inventory).map(([type,units])=>{
+              const max=MAX[type],pct=Math.round((units/max)*100);
+              return (
+                <tr key={type}>
+                  <td><span className="bb">{type}</span></td>
+                  <td><strong>{units}</strong></td>
+                  <td>{max}</td>
+                  <td>
+                    <div style={{display:'flex',alignItems:'center',gap:8}}>
+                      <div style={{flex:1,height:7,background:'var(--ash)',borderRadius:4,overflow:'hidden'}}>
+                        <div style={{width:pct+'%',height:'100%',background:pct<20?'var(--cr)':pct<50?'var(--orange)':'var(--green)',borderRadius:4}}/>
+                      </div>
+                      <span style={{fontSize:11,color:'#bbb',width:30}}>{pct}%</span>
+                    </div>
+                  </td>
+                  <td><span className={`sp ${pct<20?'critical':pct<50?'pending':'active'}`}>{pct<20?'Critical':pct<50?'Low':'Normal'}</span></td>
+                  <td style={{fontSize:12,color:'#aaa'}}>{type==='AB+'||type==='AB-'?'5–7 days (plt)':'35–42 days'}</td>
+                  {canEdit&&<td><button className="btn btn-o btn-xs" onClick={()=>{setEditType(type);setEditVal('');setMode('set');}}>Update</button></td>}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {editType&&(
+        <div className="moverlay" onClick={e=>e.target===e.currentTarget&&setEditType(null)}>
+          <div className="modal" style={{width:380}}>
+            <div className="m-title">Update {editType} Stock<button className="m-x" onClick={()=>setEditType(null)}>✕</button></div>
+            <div style={{display:'flex',gap:7,marginBottom:16}}>
+              {['set','add','subtract'].map(m=>(
+                <button key={m} className={`btn btn-sm ${mode===m?'btn-p':'btn-o'}`} onClick={()=>setMode(m)}>
+                  {m==='set'?'Set Total':m==='add'?'+ Add':'- Remove'}
+                </button>
+              ))}
+            </div>
+            <div className="fg">
+              <label>{mode==='set'?'New total':mode==='add'?'Units to add':'Units to remove'}</label>
+              <input type="number" min="0" value={editVal} onChange={e=>setEditVal(e.target.value)} placeholder="Enter number…" autoFocus/>
+            </div>
+            <div style={{fontSize:12,color:'#bbb',marginTop:7}}>Current: {inventory[editType]} / {MAX[editType]} units</div>
+            <div className="m-actions"><button className="btn btn-o" onClick={()=>setEditType(null)}>Cancel</button><button className="btn btn-p" onClick={save}>Update Stock</button></div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ──────── CAMPS PAGE ──────────────────────────────────────
+function CampsPage({camps,setCamps,addActivity,toast,user,refresh}){
+  const [tab,setTab]=useState('all');
+  const [modal,setModal]=useState(false);
+  const blank={name:'',venue:'',date:'',time:'',organizer:'',capacity:'',contact:'',notes:''};
+  const [form,setForm]=useState(blank);
+  const f=v=>setForm(p=>({...p,...v}));
+  const canAct=user.role==='Admin'||user.role==='Staff';
+
+  const list=camps.filter(c=>tab==='all'?true:c.status===tab);
+
+  const add=async()=>{
+    if(!form.name||!form.venue||!form.date){toast('Name, venue and date required','e');return;}
+    try{
+      await api.post('/camps',{...form,registered:0,collected:0,status:'upcoming',capacity:+form.capacity||50});
+      await api.post('/activity',{type:'b',icon:'⛺',text:`Camp scheduled: ${form.name}`,sub:form.venue});
+      toast(`Camp "${form.name}" scheduled`);
+      setModal(false);setForm(blank);
+      refresh();
+    }catch(e){toast(e.message,'e');}
+  };
+
+  const updateStatus=async(id,status)=>{
+    try{
+      const camp=camps.find(c=>c.id===id);
+      const update={status};
+      if(status==='completed') update.collected=camp?.registered||0;
+      await api.put(`/camps/${id}`,update);
+      toast(`Camp status updated to ${status}`,'i');
+      refresh();
+    }catch(e){toast(e.message,'e');}
+  };
+
+  return (
+    <div>
+      <div className="sh">
+        <div className="st">Donation Camps</div>
+        {canAct&&<button className="btn btn-p" onClick={()=>setModal(true)}>+ Schedule Camp</button>}
+      </div>
+
+      <div className="three" style={{marginBottom:22}}>
+        {[['⛺','Upcoming',camps.filter(c=>c.status==='upcoming').length,'b'],['🔴','Active',camps.filter(c=>c.status==='active').length,'r'],['✅','Completed',camps.filter(c=>c.status==='completed').length,'g']].map(([ico,lbl,num,col])=>(
+          <div key={lbl} className={`scard ${col}`} style={{padding:'16px 18px'}}>
+            <div style={{fontSize:22,marginBottom:6}}>{ico}</div>
+            <div className="scard-val">{num}</div>
+            <div className="scard-sub">{lbl}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="tabs">
+        {['all','upcoming','active','completed'].map(t=>(
+          <div key={t} className={`tab ${tab===t?'active':''}`} onClick={()=>setTab(t)}>
+            {t.charAt(0).toUpperCase()+t.slice(1)}
+          </div>
+        ))}
+      </div>
+
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(290px,1fr))',gap:16,marginTop:8}}>
+        {list.map(c=>{
+          const pct=Math.round(c.registered/c.capacity*100);
+          return (
+            <div key={c.id} className="camp-card">
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:8}}>
+                <span className={`sp ${c.status}`}>{c.status==='upcoming'?'📅 ':c.status==='active'?'🔴 ':'✅ '}{c.status}</span>
+              </div>
+              <div style={{fontFamily:'Playfair Display,serif',fontSize:16,fontWeight:600,marginBottom:6}}>{c.name}</div>
+              <div style={{fontSize:12,color:'#aaa',display:'flex',flexDirection:'column',gap:3,marginBottom:10}}>
+                <div>📍 {c.venue}</div>
+                <div>📅 {c.date}{c.time&&' · '+c.time}</div>
+                {c.organizer&&<div>👤 {c.organizer}</div>}
+                {c.contact&&<div>📞 {c.contact}</div>}
+              </div>
+              <div style={{marginBottom:5,display:'flex',justifyContent:'space-between',fontSize:12,color:'#aaa'}}>
+                <span>Registration Progress</span><span style={{fontWeight:600,color:'var(--cr)'}}>{pct}%</span>
+              </div>
+              <div className="camp-progress"><div className="camp-bar" style={{width:pct+'%'}}/></div>
+              <div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'#bbb',marginBottom:10}}>
+                <span>{c.registered} registered</span>
+                <span>{c.capacity} capacity</span>
+                {c.status==='completed'&&<span style={{color:'var(--green)',fontWeight:600}}>✓ {c.collected} collected</span>}
+              </div>
+              {c.notes&&<div style={{fontSize:11.5,color:'#aaa',padding:'7px 10px',background:'var(--ash)',borderRadius:8,marginBottom:10}}>{c.notes}</div>}
+              {canAct&&(
+                <div style={{display:'flex',gap:7}}>
+                  {c.status==='upcoming'&&<button className="btn btn-gold btn-sm" onClick={()=>updateStatus(c.id,'active')}>Go Live</button>}
+                  {c.status==='active'&&<button className="btn btn-s btn-sm" onClick={()=>updateStatus(c.id,'completed')}>Complete</button>}
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {list.length===0&&<div className="empty" style={{gridColumn:'1/-1'}}><div className="empty-ico">⛺</div><div className="empty-txt">No camps found</div></div>}
+      </div>
+
+      {modal&&(
+        <div className="moverlay" onClick={e=>e.target===e.currentTarget&&setModal(false)}>
+          <div className="modal">
+            <div className="m-title">Schedule Donation Camp<button className="m-x" onClick={()=>setModal(false)}>✕</button></div>
+            <div className="fgrid">
+              <div className="fg full"><label>Camp Name *</label><input placeholder="e.g. Spring Blood Drive 2026" value={form.name} onChange={e=>f({name:e.target.value})}/></div>
+              <div className="fg full"><label>Venue *</label><input placeholder="Full address or institution name" value={form.venue} onChange={e=>f({venue:e.target.value})}/></div>
+              <div className="fg"><label>Date *</label><input type="date" value={form.date} onChange={e=>f({date:e.target.value})}/></div>
+              <div className="fg"><label>Timing</label><input placeholder="9:00 AM – 4:00 PM" value={form.time} onChange={e=>f({time:e.target.value})}/></div>
+              <div className="fg"><label>Organizer</label><input placeholder="Name / Organization" value={form.organizer} onChange={e=>f({organizer:e.target.value})}/></div>
+              <div className="fg"><label>Capacity</label><input type="number" min="10" placeholder="Max donors" value={form.capacity} onChange={e=>f({capacity:e.target.value})}/></div>
+              <div className="fg full"><label>Contact Number</label><input placeholder="Emergency contact" value={form.contact} onChange={e=>f({contact:e.target.value})}/></div>
+              <div className="fg full"><label>Notes</label><textarea placeholder="Special instructions, requirements…" value={form.notes} onChange={e=>f({notes:e.target.value})}/></div>
+            </div>
+            <div className="m-actions"><button className="btn btn-o" onClick={()=>setModal(false)}>Cancel</button><button className="btn btn-p" onClick={add}>Schedule</button></div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ──────── COMPATIBILITY ───────────────────────────────────
+function CompatPage(){
+  const [donor,setDonor]=useState('O+');
+  const [recip,setRecip]=useState('A+');
+  const ok=COMPAT[donor]?.to.includes(recip);
+  return (
+    <div>
+      <div className="sh"><div className="st">Blood Compatibility Checker</div></div>
+      <div className="two" style={{alignItems:'flex-start'}}>
+        <div className="fcard">
+          <div style={{fontWeight:600,marginBottom:14}}>Check Compatibility</div>
+          <div className="fgrid">
+            <div className="fg"><label>Donor Blood Type</label><select value={donor} onChange={e=>setDonor(e.target.value)}>{BT.map(b=><option key={b}>{b}</option>)}</select></div>
+            <div className="fg"><label>Recipient Blood Type</label><select value={recip} onChange={e=>setRecip(e.target.value)}>{BT.map(b=><option key={b}>{b}</option>)}</select></div>
+          </div>
+          <div className={`elig-box ${ok?'yes':'no'}`}>
+            <div style={{fontSize:28,marginBottom:6}}>{ok?'✅':'❌'}</div>
+            <div className="elig-title" style={{color:ok?'var(--green)':'var(--cr)'}}>{ok?'Compatible — Safe to Transfuse':'Incompatible — Do Not Transfuse'}</div>
+            <div style={{fontSize:13,marginTop:4,opacity:.75}}>{donor} donor → {recip} recipient: {ok?'This transfusion is medically safe.':'This may cause hemolytic reactions.'}</div>
+          </div>
+          <div style={{marginTop:16}}>
+            <div style={{fontSize:11,fontWeight:600,color:'#aaa',textTransform:'uppercase',letterSpacing:'1px',marginBottom:8}}>{donor} can donate to:</div>
+            <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{COMPAT[donor]?.to.map(t=><span key={t} className="bb">{t}</span>)}</div>
+          </div>
+          <div style={{marginTop:14}}>
+            <div style={{fontSize:11,fontWeight:600,color:'#aaa',textTransform:'uppercase',letterSpacing:'1px',marginBottom:8}}>{donor} can receive from:</div>
+            <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{COMPAT[donor]?.from.map(t=><span key={t} className="bb" style={{background:'var(--blue)'}}>{t}</span>)}</div>
+          </div>
+        </div>
+        <div className="fcard">
+          <div style={{fontWeight:600,marginBottom:14}}>Full Compatibility Matrix</div>
+          <div style={{overflowX:'auto'}}>
+            <table className="compat-tbl">
+              <thead>
+                <tr>
+                  <th style={{background:'var(--ink)',color:'#fff',fontSize:10}}>↓ Donor / Recipient →</th>
+                  {BT.map(t=><th key={t}>{t}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {BT.map(d=>(
+                  <tr key={d}>
+                    <th style={{background:'var(--ash)'}}>{d}</th>
+                    {BT.map(r=>{
+                      const y=COMPAT[d]?.to.includes(r);
+                      return <td key={r} className={y?'cy':'cn'}>{y?'✓':'✗'}</td>;
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ──────── ELIGIBILITY ─────────────────────────────────────
+function EligibilityPage(){
+  const [form,setForm]=useState({age:'',weight:'',lastDonation:'',surgery:'no',pregnant:'no',infection:'no',medication:'no',tattoo:'no',travel:'no',hemoglobin:''});
+  const f=v=>setForm(p=>({...p,...v}));
+  const [res,setRes]=useState(null);
+
+  const check=()=>{
+    const issues=[];
+    const age=+form.age,wt=+form.weight,hb=+form.hemoglobin;
+    if(!form.age||!form.weight){setRes({ok:false,issues:['Fill age and weight']});return;}
+    if(isNaN(age)||age<18)issues.push('Must be ≥ 18 years old');
+    if(age>65)issues.push('Must be ≤ 65 years old');
+    if(isNaN(wt)||wt<50)issues.push('Minimum weight is 50 kg');
+    if(form.hemoglobin&&!isNaN(hb)&&hb<12.5)issues.push(`Haemoglobin ${hb} g/dL is below minimum (12.5 g/dL)`);
+    if(form.lastDonation){
+      const d=daysSince(form.lastDonation);
+      if(d<56)issues.push(`Must wait 56 days between donations (${56-d} days remaining)`);
+    }
+    if(form.surgery==='yes')issues.push('Recent surgery — wait 6–12 months');
+    if(form.pregnant==='yes')issues.push('Pregnancy or post-partum within 6 months');
+    if(form.infection==='yes')issues.push('Active infection or fever — wait 2 weeks after recovery');
+    if(form.medication==='yes')issues.push('Certain medications require deferral — consult staff');
+    if(form.tattoo==='yes')issues.push('Tattoo/piercing within 12 months — 12-month deferral');
+    if(form.travel==='yes')issues.push('Recent travel to malaria area — 3-month deferral');
+    setRes({ok:issues.length===0,issues});
+  };
+
+  return (
+    <div>
+      <div className="sh"><div className="st">Donor Eligibility Checker</div></div>
+      <div className="two" style={{alignItems:'flex-start'}}>
+        <div className="fcard">
+          <div style={{fontWeight:600,marginBottom:14}}>Eligibility Assessment</div>
+          <div className="fgrid">
+            <div className="fg"><label>Age *</label><input type="number" placeholder="Years" value={form.age} onChange={e=>f({age:e.target.value})}/></div>
+            <div className="fg"><label>Weight *</label><input type="number" placeholder="kg" value={form.weight} onChange={e=>f({weight:e.target.value})}/></div>
+            <div className="fg"><label>Haemoglobin (g/dL)</label><input type="number" step="0.1" placeholder="Optional" value={form.hemoglobin} onChange={e=>f({hemoglobin:e.target.value})}/></div>
+            <div className="fg"><label>Last Donation Date</label><input type="date" value={form.lastDonation} onChange={e=>f({lastDonation:e.target.value})}/></div>
+            {[['surgery','Surgery in past 12 months?'],['pregnant','Pregnant / post-partum < 6 mo?'],['infection','Active infection or fever?'],['medication','On anticoagulant or antibiotic?'],['tattoo','Tattoo/piercing in past 12 months?'],['travel','Travel to malaria zone in 3 months?']].map(([k,lbl])=>(
+              <div key={k} className="fg"><label>{lbl}</label><select value={form[k]} onChange={e=>f({[k]:e.target.value})}><option value="no">No</option><option value="yes">Yes</option></select></div>
+            ))}
+          </div>
+          <button className="btn btn-p" style={{width:'100%',justifyContent:'center',marginTop:16}} onClick={check}>Check Eligibility</button>
+          {res&&(
+            <div className={`elig-box ${res.ok?'yes':'no'}`}>
+              <div style={{fontSize:26,marginBottom:6}}>{res.ok?'🩸':'⚠️'}</div>
+              <div className="elig-title" style={{color:res.ok?'var(--green)':'var(--cr)'}}>{res.ok?'Eligible to Donate':'Temporarily Ineligible'}</div>
+              {res.ok?<div style={{fontSize:13,marginTop:5}}>All WHO criteria met. You may donate at the nearest camp or blood bank.</div>
+                :<ul style={{listStyle:'none',marginTop:10,display:'flex',flexDirection:'column',gap:5}}>
+                  {res.issues.map((r,i)=><li key={i} style={{fontSize:12.5,display:'flex',gap:7,alignItems:'flex-start'}}><span style={{color:'var(--cr)',marginTop:1}}>⚠</span>{r}</li>)}
+                </ul>}
+            </div>
+          )}
+        </div>
+        <div className="fcard">
+          <div style={{fontWeight:600,marginBottom:14}}>WHO Eligibility Criteria</div>
+          {[['Age Range','18 – 65 years'],['Minimum Weight','50 kg'],['Haemoglobin','≥ 12.5 g/dL (F) · ≥ 13.0 (M)'],['Blood Pressure','Diastolic 80–100 mmHg'],['Pulse Rate','60 – 100 bpm (regular)'],['Donation Interval','56 days (whole blood)'],['Platelet Donation','2 weeks between donations'],['Plasma Donation','28 days between donations'],].map(([l,v])=>(
+            <div key={l} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'9px 0',borderBottom:'1px solid var(--bd)'}}>
+              <span style={{fontSize:12.5,color:'#777'}}>{l}</span>
+              <span style={{fontFamily:'Playfair Display,serif',fontSize:15,fontWeight:600,color:'var(--cr)'}}>{v}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ──────── ANALYTICS PAGE ─────────────────────────────────
+function AnalyticsPage({donors,requests,inventory,camps}){
+  const ff=requests.filter(r=>r.status==='fulfilled');
+  const tot=Object.values(inventory).reduce((a,b)=>a+b,0);
+  const cap=Object.values(MAX).reduce((a,b)=>a+b,0);
+  const byBt={};
+  BT.forEach(b=>{byBt[b]={d:donors.filter(x=>x.blood===b).length,r:requests.filter(x=>x.blood===b).length,inv:inventory[b]||0};});
+  const maxD=Math.max(...Object.values(byBt).map(v=>v.d),1);
+  const totCollected=camps.reduce((s,c)=>s+c.collected,0);
+  const fRate=requests.length?Math.round(ff.length/requests.length*100):0;
+
+  return (
+    <div>
+      <div className="sh"><div className="st">Reports & Analytics</div><span className="badge g">Live</span></div>
+
+      <div className="three" style={{marginBottom:22}}>
+        {[[donors.length,'Registered Donors',`${donors.filter(d=>d.eligible).length} eligible`,'r'],[requests.length,'Total Requests',`${ff.length} fulfilled · ${fRate}% rate`,'b'],[Math.round(tot/cap*100)+'%','Inventory Fill',`${tot}/${cap} units`,'g']].map(([val,lbl,sub,col])=>(
+          <div key={lbl} className={`scard ${col}`}>
+            <div className="scard-val">{val}</div>
+            <div className="scard-lbl">{lbl}</div>
+            <div className="scard-sub">{sub}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="two">
+        <div>
+          <div className="sh"><div className="st">Donors by Blood Type</div></div>
+          <div className="fcard" style={{padding:'18px'}}>
+            <div className="bars">
+              {Object.entries(byBt).map(([bt,{d}])=>{
+                const pct=Math.round((d/maxD)*100);
+                return (
+                  <div key={bt} className="bar-row">
+                    <span className="bar-lbl">{bt}</span>
+                    <div className="bar-outer">
+                      <div className="bar-inner" style={{width:`${Math.max(pct,3)}%`}}>
+                        {pct>12&&<span className="bar-val">{d}</span>}
+                      </div>
+                    </div>
+                    <span className="bar-pct">{d}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+        <div>
+          <div className="sh"><div className="st">Inventory vs Capacity</div></div>
+          <div className="fcard" style={{padding:'18px'}}>
+            <div className="bars">
+              {Object.entries(inventory).map(([bt,units])=>{
+                const max=MAX[bt],pct=Math.round((units/max)*100);
+                return (
+                  <div key={bt} className="bar-row">
+                    <span className="bar-lbl">{bt}</span>
+                    <div className="bar-outer">
+                      <div className="bar-inner" style={{width:`${Math.max(pct,2)}%`,background:pct<20?'linear-gradient(90deg,#B8121F,#E01828)':pct<50?'linear-gradient(90deg,#B85800,#E07000)':'linear-gradient(90deg,#167A42,#1FA854)'}}>
+                        {pct>12&&<span className="bar-val">{units}</span>}
+                      </div>
+                    </div>
+                    <span className="bar-pct">{pct}%</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="two">
+        <div>
+          <div className="sh"><div className="st">Request Breakdown</div></div>
+          <div className="fcard" style={{padding:'18px'}}>
+            {[['Total Requests',requests.length],['Fulfilled',ff.length],['Pending',requests.filter(r=>r.status==='pending').length],['Critical Requests',requests.filter(r=>r.urgency==='critical').length],['Cancelled',requests.filter(r=>r.status==='cancelled').length],['Fulfillment Rate',fRate+'%']].map(([l,v])=>(
+              <div key={l} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'9px 0',borderBottom:'1px solid var(--bd)'}}>
+                <span style={{fontSize:13,color:'#777'}}>{l}</span>
+                <span style={{fontFamily:'Playfair Display,serif',fontSize:20,fontWeight:700,color:'var(--cr)'}}>{v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div className="sh"><div className="st">Camps Summary</div></div>
+          <div className="fcard" style={{padding:'18px'}}>
+            {[['Total Camps',camps.length],['Completed',camps.filter(c=>c.status==='completed').length],['Active',camps.filter(c=>c.status==='active').length],['Upcoming',camps.filter(c=>c.status==='upcoming').length],['Total Donors Registered',camps.reduce((s,c)=>s+c.registered,0)],['Units Collected',totCollected]].map(([l,v])=>(
+              <div key={l} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'9px 0',borderBottom:'1px solid var(--bd)'}}>
+                <span style={{fontSize:13,color:'#777'}}>{l}</span>
+                <span style={{fontFamily:'Playfair Display,serif',fontSize:20,fontWeight:700,color:'var(--blue)'}}>{v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="sh"><div className="st">Blood Type Detail Report</div></div>
+      <div className="tcard">
+        <table>
+          <thead><tr><th>Blood Type</th><th>Donors</th><th>Total Requests</th><th>Fulfilled</th><th>Pending</th><th>Inventory</th><th>Stock Status</th></tr></thead>
+          <tbody>
+            {BT.map(bt=>{
+              const reqs=requests.filter(r=>r.blood===bt);
+              const inv=inventory[bt]||0;
+              const pct=Math.round((inv/MAX[bt])*100);
+              return (
+                <tr key={bt}>
+                  <td><span className="bb">{bt}</span></td>
+                  <td>{donors.filter(d=>d.blood===bt).length}</td>
+                  <td>{reqs.length}</td>
+                  <td><span style={{background:'#E6F7EE',color:'var(--green)',padding:'2px 8px',borderRadius:6,fontSize:11,fontWeight:600}}>{reqs.filter(r=>r.status==='fulfilled').length}</span></td>
+                  <td><span style={{background:'#FFF4E0',color:'var(--orange)',padding:'2px 8px',borderRadius:6,fontSize:11,fontWeight:600}}>{reqs.filter(r=>r.status==='pending').length}</span></td>
+                  <td><strong>{inv}</strong> / {MAX[bt]}</td>
+                  <td><span className={`sp ${pct<20?'critical':pct<50?'pending':'active'}`}>{pct<20?'Critical':pct<50?'Low':'Normal'}</span></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ──────── ALERTS PAGE ─────────────────────────────────────
+function AlertsPage({inventory,requests,donors}){
+  const alerts=[];
+  Object.entries(inventory).forEach(([t,v])=>{
+    const p=(v/MAX[t])*100;
+    if(p<15) alerts.push({type:'critical',icon:'🩸',title:`${t} Stock Critical`,sub:`Only ${v} units — emergency camp needed`,time:'Now'});
+    else if(p<30) alerts.push({type:'warning',icon:'⚠️',title:`${t} Stock Low`,sub:`${v}/${MAX[t]} units — schedule donation camp`,time:'Today'});
+  });
+  requests.filter(r=>r.urgency==='critical'&&r.status==='pending').forEach(r=>{
+    alerts.push({type:'critical',icon:'🚨',title:`Emergency: ${r.blood} needed`,sub:`${r.patient} at ${r.hospital} · ${r.units} unit(s) · Dr. ${r.doctor||'Unknown'}`,time:r.date});
+  });
+  const overdue=donors.filter(d=>d.lastDonation&&daysSince(d.lastDonation)>180);
+  if(overdue.length) alerts.push({type:'info',icon:'📞',title:`${overdue.length} Donors Need Re-engagement`,sub:`Haven't donated in 6+ months. Send notification.`,time:'Ongoing'});
+  const newDonors=donors.filter(d=>!d.lastDonation&&d.donations===1);
+  if(newDonors.length) alerts.push({type:'info',icon:'👋',title:`${newDonors.length} First-Time Donors`,sub:`Help them schedule their first donation camp visit`,time:'Active'});
+
+  return (
+    <div>
+      <div className="sh">
+        <div className="st">Alerts & Notifications</div>
+        <div style={{display:'flex',gap:7}}>
+          <span className="badge">{alerts.filter(a=>a.type==='critical').length} Critical</span>
+          <span className="badge o">{alerts.filter(a=>a.type==='warning').length} Warning</span>
+          <span className="badge b">{alerts.filter(a=>a.type==='info').length} Info</span>
+        </div>
+      </div>
+      {alerts.length===0?(
+        <div className="al success" style={{marginTop:4}}>
+          <span className="al-icon">✅</span>
+          <div className="al-body"><div className="al-title">All systems normal — no alerts at this time</div><div className="al-sub">Inventory levels healthy, no pending critical requests.</div></div>
+        </div>
+      ):(
+        <div className="alert-list">
+          {alerts.map((a,i)=>(
+            <div key={i} className={`al ${a.type}`}>
+              <span className="al-icon">{a.icon}</span>
+              <div className="al-body"><div className="al-title">{a.title}</div><div className="al-sub">{a.sub}</div></div>
+              <div className="al-time">{a.time}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ──────── UTILITIES ────────────────────────────────────────
+function today(){return new Date().toISOString().split('T')[0];}
+function daysSince(date){if(!date)return Infinity;return Math.floor((new Date()-new Date(date))/(86400000));}
+
+// ──────── MAIN APP ────────────────────────────────────────
+function App(){
+  const [user,setUser]=useState(null);
+  const [page,setPage]=useState('dashboard');
+  const [donors,setDonors]=useState([]);
+  const [requests,setRequests]=useState([]);
+  const [inventory,setInventory]=useState({});
+  const [camps,setCamps]=useState([]);
+  const [activity,setActivity]=useState([]);
+  const [loading,setLoading]=useState(false);
+  const [toasts,setToasts]=useState([]);
+  const [notifOpen,setNotifOpen]=useState(false);
+  const [globalQ,setGlobalQ]=useState('');
+
+  const toast=(msg,type='')=>{
+    const id=Date.now();
+    setToasts(p=>[...p,{id,msg,type}]);
+    setTimeout(()=>setToasts(p=>p.filter(t=>t.id!==id)),3800);
+  };
+  const dismissToast=(id)=>setToasts(p=>p.filter(t=>t.id!==id));
+
+  // Convert flat inventory array [{bloodType,units}] → {A+:42, ...} shape the UI expects
+  const flatToMap=(arr)=>arr.reduce((m,i)=>({...m,[i.bloodType]:i.units}),{});
+
+  // Re-fetch all data from API
+  const refreshAll = useCallback(async () => {
+    if(!user) return;
+    try {
+      const [d,r,inv,c,a] = await Promise.all([
+        api.get('/donors'),
+        api.get('/requests'),
+        api.get('/inventory'),
+        api.get('/camps'),
+        api.get('/activity?limit=20'),
+      ]);
+      setDonors(d);
+      setRequests(r);
+      setInventory(flatToMap(inv));
+      setCamps(c);
+      setActivity(a.map(x=>({...x, time: timeSince(x.createdAt)})));
+    } catch(e){ toast('Failed to load data: '+e.message,'e'); }
+  },[user]);
+
+  useEffect(()=>{ if(user) refreshAll(); },[user]);
+
+  function timeSince(iso){
+    if(!iso) return '';
+    const s=Math.floor((Date.now()-new Date(iso))/1000);
+    if(s<60) return 'Just now';
+    if(s<3600) return Math.floor(s/60)+' min ago';
+    if(s<86400) return Math.floor(s/3600)+' hrs ago';
+    return Math.floor(s/86400)+' days ago';
+  }
+
+  // Wrap mutations so they refresh state from server
+  const addActivity = async (item) => {
+    try { await api.post('/activity', item); } catch(e){}
+    refreshAll();
+  };
+
+  const critAlerts=Object.entries(inventory).filter(([t,v])=>(v/MAX[t])*100<20).length
+    +requests.filter(r=>r.urgency==='critical'&&r.status==='pending').length;
+
+  if(!user) return <LoginPage onLogin={u=>{
+    api.setToken(u.token);
+    setUser(u);
+    toast(`Welcome, ${u.name.split(' ')[0]} 👋`);
+  }} />;
+
+  const NAV=[
+    {k:'dashboard',ico:'📊',lbl:'Dashboard'},
+    {sec:'Management'},
+    {k:'donors',ico:'🫀',lbl:'Donors',badge:donors.filter(d=>d.eligible).length},
+    {k:'requests',ico:'📋',lbl:'Requests',badge:requests.filter(r=>r.status==='pending').length,bRed:requests.filter(r=>r.urgency==='critical'&&r.status==='pending').length>0},
+    {k:'inventory',ico:'🩸',lbl:'Inventory',badge:Object.entries(inventory).filter(([t,v])=>(v/MAX[t])*100<20).length||null,bRed:true},
+    {k:'camps',ico:'⛺',lbl:'Donation Camps'},
+    {sec:'Tools'},
+    {k:'compatibility',ico:'🔬',lbl:'Compatibility'},
+    {k:'eligibility',ico:'✅',lbl:'Eligibility Check'},
+    {k:'analytics',ico:'📈',lbl:'Analytics'},
+    {k:'alerts',ico:'🔔',lbl:'Alerts',badge:critAlerts||null,bRed:true},
+  ];
+
+  const titles={dashboard:'Dashboard',donors:'Donor Registry',requests:'Blood Requests',inventory:'Inventory',camps:'Donation Camps',compatibility:'Compatibility',eligibility:'Eligibility Check',analytics:'Analytics & Reports',alerts:'Alerts'};
+
+  return (
+    <>
+      <div className="sidebar">
+        <div className="sidebar-brand">
+          <div className="brand-icon-wrap">🩸</div>
+          <div className="brand-name">Sanjeevani</div>
+          <div className="brand-tag">Blood Bank System</div>
+          <div className="user-pill">
+            <div className="user-pill-avatar">{user.name[0]}</div>
+            <div><div className="user-pill-name">{user.name.split(' ')[0]}</div><div className="user-pill-role">{user.role}</div></div>
+          </div>
+        </div>
+        <nav className="sidebar-nav">
+          {NAV.map((n,i)=>n.sec?(
+            <div key={i} className="nav-sec">{n.sec}</div>
+          ):(
+            <div key={n.k} className={`nav-item${page===n.k?' active':''}`} onClick={()=>setPage(n.k)}>
+              <span className="nav-ico">{n.ico}</span>
+              <span>{n.lbl}</span>
+              {n.badge&&<span className={`nav-badge-dot${n.bRed?' red':''}`}>{n.badge}</span>}
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-footer">
+          <div className="live-stock">
+            <div className="ls-label">Live Stock</div>
+            <div className="ls-grid">
+              {Object.entries(inventory).map(([t,v])=>{
+                const crit=(v/MAX[t])*100<20;
+                return (
+                  <div key={t} className={`ls-chip${crit?' crit':''}`}>
+                    <span className="ls-type">{t}</span>
+                    <span className="ls-num">{v}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <button className="btn btn-white" style={{width:'100%',marginTop:9,justifyContent:'center',fontSize:12}} onClick={()=>{api.setToken(null);setUser(null);}}>
+            🚪 Sign Out
+          </button>
+        </div>
+      </div>
+
+      <div className="main">
+        <div className="topbar">
+          <div className="topbar-left">
+            <div className="page-title">{titles[page]}</div>
+          </div>
+          <div className="topbar-right">
+            <div className="topbar-search">
+              <span className="topbar-search-icon">🔍</span>
+              <input placeholder="Quick search…" value={globalQ} onChange={e=>setGlobalQ(e.target.value)}/>
+            </div>
+            <div style={{position:'relative'}}>
+              <div className="notif-btn" onClick={()=>setNotifOpen(!notifOpen)}>
+                🔔
+                {critAlerts>0&&<div className="notif-dot"/>}
+              </div>
+              {notifOpen&&<NotifPanel inventory={inventory} requests={requests} onClose={()=>setNotifOpen(false)}/>}
+            </div>
+            <div className="topbar-avatar" title={`${user.name} · ${user.role}`}>{user.name[0]}</div>
+          </div>
+        </div>
+
+        <div className="content">
+          {page==='dashboard'&&<Dashboard donors={donors} requests={requests} inventory={inventory} camps={camps} activity={activity} user={user}/>}
+          {page==='donors'&&<DonorsPage donors={donors} setDonors={setDonors} addActivity={addActivity} toast={toast} user={user} refresh={refreshAll}/>}
+          {page==='requests'&&<RequestsPage requests={requests} setRequests={setRequests} inventory={inventory} setInventory={setInventory} addActivity={addActivity} toast={toast} user={user} refresh={refreshAll}/>}
+          {page==='inventory'&&<InventoryPage inventory={inventory} setInventory={setInventory} addActivity={addActivity} toast={toast} user={user} refresh={refreshAll}/>}
+          {page==='camps'&&<CampsPage camps={camps} setCamps={setCamps} addActivity={addActivity} toast={toast} user={user} refresh={refreshAll}/>}
+          {page==='compatibility'&&<CompatPage/>}
+          {page==='eligibility'&&<EligibilityPage/>}
+          {page==='analytics'&&<AnalyticsPage donors={donors} requests={requests} inventory={inventory} camps={camps}/>}
+          {page==='alerts'&&<AlertsPage inventory={inventory} requests={requests} donors={donors}/>}
+        </div>
+      </div>
+
+      <Toasts toasts={toasts} dismiss={dismissToast}/>
+      {notifOpen&&<div style={{position:'fixed',inset:0,zIndex:299}} onClick={()=>setNotifOpen(false)}/>}
+    </>
+  );
+}
+
+ReactDOM.render(<App/>, document.getElementById('app'));
+</script>
+<style>
+@keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
+</style>
+</body>
+</html>
