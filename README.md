@@ -200,3 +200,5 @@ sanjeevani_v3.html  →  fetch()  →  NestJS API (port 3000)
 
 **CORS error in browser**  
 → Make sure you're opening the HTML file directly (file://), not serving it from a different port.
+
+thanks
